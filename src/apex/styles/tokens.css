@@ -1,0 +1,41 @@
+:root {
+  /* palette */
+  --obsidian: #08090b;
+  --carbon: #111317;
+  --graphite: #1b1e23;
+  --titanium: #b8bdc4;
+  --paper: #f3f1ec;
+  --muted: #858b94;
+  --red: #d92832;
+  --hair: rgba(184, 189, 196, 0.16);
+  --hair-strong: rgba(184, 189, 196, 0.34);
+
+  /* type */
+  --f-display: 'Archivo Variable', 'Archivo', 'Arial Narrow', system-ui, sans-serif;
+  --f-body: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --fs-display: clamp(2.5rem, 7.4vw, 8.6rem);
+  --fs-h2: clamp(2rem, 4.6vw, 5rem);
+  --fs-h3: clamp(1.3rem, 2vw, 1.9rem);
+  --fs-lede: clamp(1.02rem, 1.25vw, 1.28rem);
+  --fs-body: clamp(0.95rem, 1vw, 1.05rem);
+  --fs-mono: clamp(0.66rem, 0.72vw, 0.78rem);
+
+  /* layout */
+  --gut: clamp(20px, 3.4vw, 64px);
+  --head-h: 72px;
+  --measure: 34rem;
+
+  /* motion tokens – mirrored in core/motion.ts */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-micro: 200ms;
+  --t-ui: 380ms;
+  --t-reveal: 800ms;
+
+  /* scene backdrop, driven per-frame by the director (0 obsidian → 1 lit studio) */
+  --bg: 0;
+
+  color-scheme: dark;
+}

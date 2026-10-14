@@ -1,0 +1,155 @@
+/* =====================================================================
+   Layout. The DEFAULT (no JS / static / reduced-motion / no WebGL) is a plain,
+   fully readable document: each chapter is a plate image followed by its copy.
+   html[data-mode="cine"] turns the chapters into pinned stages over a fixed 3D canvas.
+   ===================================================================== */
+
+.chapter { position: relative; }
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  padding: clamp(40px, 7vw, 110px) var(--gut);
+  border-top: 1px solid var(--hair);
+  background: var(--obsidian);
+}
+.plate {
+  order: -1;
+  margin: calc(clamp(40px, 7vw, 110px) * -1) calc(var(--gut) * -1) 1rem;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--carbon);
+}
+.plate img { width: 100%; height: 100%; object-fit: cover; }
+
+/* static mode hides chrome that only makes sense over the 3D scene */
+.notes, .notes__svg, .ticks, .reel, .corner, .hero__hint, .seq__cap, .letterbox, .hud, .backdrop,
+.viewport3d, .grain, .curtain, .cursor, .seq__shot, .assm__state, .hx__bar, .hx__hint, .scroll-cue { display: none; }
+.beats { display: grid; gap: 1.6rem; }
+.beat { display: grid; gap: 0.5rem; }
+.chapter--flow .stage { border: 0; }
+.hero__meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.hx__track { display: grid; gap: clamp(2rem, 5vw, 4rem); }
+.panel { display: grid; gap: 1rem; }
+.panel__img img, .panel__mats img { width: 100%; height: auto; }
+.panel__mats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.hero__cta, .final__cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+
+/* =====================================================================
+   CINEMATIC MODE
+   ===================================================================== */
+html[data-mode='cine'] { --k: 1; }
+@media (max-width: 820px) { html[data-mode='cine'] { --k: 0.62; } }
+
+html[data-mode='cine'] .chapter--pin { height: calc(var(--len) * var(--k) * 1svh); }
+/* Each stage begins exactly when the previous stage stops being pinned, so chapters hand over without a gap. */
+html[data-mode='cine'] .chapter--lap { margin-top: -100svh; }
+html[data-mode='cine'] .stage {
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 100svh;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  contain: layout paint;
+}
+html[data-mode='cine'] .plate { display: none; }
+html[data-mode='cine'] .notes,
+html[data-mode='cine'] .notes__svg,
+html[data-mode='cine'] .ticks,
+html[data-mode='cine'] .reel,
+html[data-mode='cine'] .corner,
+html[data-mode='cine'] .seq__cap,
+html[data-mode='cine'] .seq__shot,
+html[data-mode='cine'] .assm__state,
+html[data-mode='cine'] .hx__bar,
+html[data-mode='cine'] .scroll-cue { display: block; }
+html[data-mode='cine'] .hx__hint { display: block; }
+html[data-mode='cine'] .hero__hint { display: flex; }
+html[data-mode='cine'] .backdrop,
+html[data-mode='cine'] .viewport3d,
+html[data-mode='cine'] .grain,
+html[data-mode='cine'] .letterbox { display: block; }
+html[data-mode='cine'] .hud { display: flex; }
+html[data-mode='cine'] .curtain { display: block; }
+
+html[data-mode='cine'] .chapter--flow .stage,
+html[data-mode='cine'] .specs { position: relative; }
+
+/* Scene layers --------------------------------------------------------- */
+.backdrop {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--obsidian);
+  overflow: hidden;
+}
+.backdrop__light {
+  position: absolute; inset: -10%;
+  background:
+    radial-gradient(60% 50% at 62% 64%, rgba(120, 130, 146, calc(var(--bg) * 0.42)), transparent 70%),
+    radial-gradient(90% 70% at 50% 100%, rgba(52, 58, 68, calc(0.18 + var(--bg) * 0.5)), transparent 70%),
+    linear-gradient(to bottom, rgb(calc(8 + var(--bg) * 14), calc(9 + var(--bg) * 15), calc(11 + var(--bg) * 17)) 0%, rgb(calc(8 + var(--bg) * 22), calc(9 + var(--bg) * 24), calc(11 + var(--bg) * 28)) 100%);
+}
+.backdrop__word {
+  position: absolute; left: 50%; bottom: 3vh;
+  transform: translateX(-50%);
+  display: flex; gap: 0.04em;
+  font-family: var(--f-display); font-weight: 800; font-stretch: 125%;
+  font-size: clamp(9rem, 34vw, 38rem); line-height: 0.8; letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(184, 189, 196, 0.11);
+  user-select: none; white-space: nowrap;
+}
+.backdrop__word span { display: block; will-change: transform; }
+
+.viewport3d {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  clip-path: inset(0);
+}
+.viewport3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.grain {
+  position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0.07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.grain::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.5) 100%);
+  mix-blend-mode: normal; opacity: 1;
+}
+.letterbox { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+.letterbox i { position: absolute; left: 0; right: 0; height: 9svh; background: #000; transform: scaleY(0); }
+.letterbox i:first-child { top: 0; transform-origin: top; }
+.letterbox i:last-child { bottom: 0; transform-origin: bottom; }
+
+main { position: relative; z-index: 2; outline: none; }
+html[data-mode='cine'] main { background: transparent; }
+.specs, .site-footer { position: relative; z-index: 2; }
+
+/* =====================================================================
+   Runtime additions (cinematic mode plumbing)
+   ===================================================================== */
+html.is-loading, html.is-loading body { overflow: hidden; }
+/* Chapters are tall, transparent scroll tracks. Only the things a visitor can actually use should catch the pointer. */
+html[data-mode='cine'] .chapter,
+html[data-mode='cine'] .stage { pointer-events: none; }
+html[data-mode='cine'] .chapter a,
+html[data-mode='cine'] .chapter button,
+html[data-mode='cine'] .hero,
+html[data-mode='cine'] .hx,
+html[data-mode='cine'] .chapter--flow,
+html[data-mode='cine'] .specs { pointer-events: auto; }
+/* The configurator can run over the static layout too, so it brings the scene layers with it. */
+html.is-config .backdrop, html.is-config .viewport3d { display: block; }
+html.is-config[data-mode='static'] .backdrop__word { display: none; }
+/* Titles are revealed by SplitText line masks; keep descenders from being clipped. */
+.split-mask, [data-mask] { padding-block: 0.04em; margin-block: -0.04em; }
+.notes__svg circle.pulse { transform-box: fill-box; transform-origin: center; animation: ping 2.6s var(--ease-out) infinite; }
+@keyframes ping { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(4.2); opacity: 0; } }
+.note__k::after { content: ''; }
+.seq__shot, .seq__cap { pointer-events: none; }
+.reel li i { display: block; }
+html[data-mode='cine'] .hx__head, html[data-mode='cine'] .hx__track { will-change: transform; }
